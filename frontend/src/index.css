@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@custom-variant hover (&:hover);
+
+/* Fuentes locales (src/assets/fonts). DM Sans variable: un solo archivo cubre todos los pesos (100–1000).
+   Subconjunto latin: incluye á, é, í, ó, ú, ñ, ü, ¿ y ¡. Licencia OFL en DM-Sans-OFL.txt. */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("./assets/fonts/dm-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("./assets/fonts/dm-sans-latin-wght-italic.woff2") format("woff2-variations");
+}
+
+@theme inline {
+  --breakpoint-small: 400px;
+
+  /* Paleta de Menda Studio (manual de identidad) */
+  --color-ink: #13232F; /*Tinta: principal (texto principal, fondos oscuros)*/
+  --color-signal: #E2673B; /*Señal: acento (acciones primarias)*/
+  --color-dark-signal: #C4552C; /*hover y presionado del acento*/
+  --color-mist: #EEF1F2; /*Niebla: fondo*/
+  --color-surface: #FFFFFF; /*superficies (cards) y texto sobre fondos oscuros*/
+  --color-charcoal: #44606F; /*Carbón: texto corrido y secundario sobre fondo claro*/
+  --color-steel: #5B7585; /*Acero: bordes, iconos y datos secundarios (nunca texto chico)*/
+  --color-active: #1E7A4C; /*estado activo */
+  --color-alert: #A35A00; /*estado alerta */
+
+  /*declarar las fuentes usadas, por ejemplo: */
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
