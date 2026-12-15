@@ -66,6 +66,7 @@ La especificación original de Menda (`menda-dashboard-especificacion.md`) estab
 | Contactos | Cada contacto es un evento clave de GA4. PostHog es opcional por empresa |
 | Periodo | La API recibe `period` con estos valores en inglés: `today`, `month`, `7days`, `30days` (por defecto), `6months`, `12months`, `all`. El frontend los traduce a la URL en español |
 | Contraste de colores | Lo calcula el frontend. El backend solo valida que cada color sea `#RRGGBB` |
+| Datos de la empresa | **Solo el admin los edita** (nombre, dominio, plan, blog, marca, fuentes, contactos y secciones). El `Owner` no edita su empresa: solo la ve |
 | `publicId` | **No se usa.** La cuenta y la empresa del cliente salen de la sesión, nunca de la URL. En las rutas del admin (panel interno) viaja el `id` numérico. Esto reemplaza la regla de `publicId` de la Parte 2 |
 
 ## 4. Quién hace qué
@@ -195,12 +196,14 @@ Definido (`routes/user/Owner.routes.ts` → `/api/owner`; controller listo, `Own
 | `PATCH /owner/password` | Cambiar contraseña (pide la actual; devuelve cookie nueva) |
 | `PATCH /owner/email` | Pedir cambio de correo (manda el enlace a `pendingEmail`) |
 
-A futuro (`routes/company/Company.routes.ts` → `/api/company`; hoy solo tiene los middlewares y un comentario):
+Su empresa (`routes/company/Company.routes.ts` → `/api/company`). El `Owner` **no edita** su empresa; eso lo hace el admin.
+
+Listo (Alejandro): `GET /company/analytics/…` (tabla de abajo, router `routes/analytics/Analytics.routes.ts`).
+
+Pendiente: `GET /company/sources`, estado de las conexiones (solo lectura).
 
 | Ruta | Para qué |
 |---|---|
-| `PATCH /company` | Editar la información de su empresa (`TUpdateCompanyInfoDto`: `name`, `domain`) |
-| `GET /company/sources` | Estado de las conexiones (solo lectura) |
 | `GET /company/analytics/summary?period=` | Resumen |
 | `GET /company/analytics/search?period=` | "¿Te encuentran en Google?" |
 | `GET /company/analytics/visits?period=` | "¿Quién llega y le interesa?" |
@@ -218,23 +221,24 @@ Listo:
 | `GET /admin/invitations` | Lista de todas las invitaciones (no se filtran por empresa), con filtro por estado y cursor |
 | `POST /admin/invitations` | Crear invitación: `{ companyId, recipientNote? }`. 404 si la empresa no existe. Devuelve el token |
 | `PATCH /admin/invitations/:invitationId/revoke` | Revocar una invitación pendiente |
-| `GET /admin/companies` | Lista con filtro `isSuspended` y cursor |
-| `GET /admin/companies/:companyId` | Detalle con `branding`, `dataSources`, `conversionDefinitions` y `siteSections` |
+| `GET /admin/companies` | Lista con filtro `isSuspended` y cursor. **Falta:** por empresa, el estado de cada fuente (`dataSources`: `type`, `status`) y su `owner` (`fullName`, `email`, `isVerified`, `lastAccessAt`), que pide la lista del frontend |
+| `GET /admin/companies/:companyId` | Detalle con `branding`, `dataSources`, `conversionDefinitions` y `siteSections`. **Falta:** su `owner` (pestaña Usuarios del frontend) |
 | `POST /admin/companies` | Alta de empresa con **todas sus relaciones** (`TCreateCompanyDto`): datos, `branding` (colores; los que falten toman el valor por defecto), `dataSources`, `conversionDefinitions` y `siteSections`, en una sola transacción. Valida que no se repita el tipo de fuente, el canal ni la ruta de sección. Solo responde el mensaje. Va en `multipart/form-data` con `logoLight` y `logoDark` opcionales (multer + WebP); `hasBlog`, `branding`, `dataSources`, `conversionDefinitions` y `siteSections` van como JSON en texto y los convierte `parseJsonFields` |
 | `PATCH /admin/companies/:companyId/suspend` | Suspender con `reason` (`isSuspended`, `suspensionReason`) |
 | `PATCH /admin/companies/:companyId/reactivate` | Quitar la suspensión |
+| `POST /admin/companies/:companyId/sources/:type/test` | "Probar conexión" (Alejandro) |
+| `GET /admin/companies/:companyId/conversions/:conversionId/count` | "Ver conteo de los últimos 30 días" (Alejandro) |
+| `GET /admin/companies/:companyId/analytics/…` | "Ver como cliente": el mismo router de analítica del cliente, con `validateCompanyExists` en lugar de `companyApproved` (Alejandro) |
 
 Pendiente:
 
 | Ruta | Para qué |
 |---|---|
+| `PATCH /admin/companies/:companyId` | Editar los datos de la empresa (`name`, `domain`, `plan`, `hasBlog`) con su propio DTO (`TUpdateCompanyDto`). Reemplaza a `TUpdateCompanyInfoDto` de `types/company/company.dtos.ts`, que era para el `Owner` y se quita |
 | `PATCH /admin/companies/:companyId/branding` | Logos (multer + sharp → WebP) y cambio de colores |
 | `PUT /admin/companies/:companyId/sources/:type` | Crear o actualizar una fuente |
-| `POST /admin/companies/:companyId/sources/:type/test` | "Probar conexión" (la lógica es de Alejandro) |
 | `GET/POST/PATCH/DELETE /admin/companies/:companyId/conversions…` | Qué cuenta como contacto |
-| `GET /admin/companies/:companyId/conversions/:conversionId/count` | "Ver conteo de los últimos 30 días" (Alejandro) |
 | `GET/POST/PATCH/DELETE /admin/companies/:companyId/sections…` | Secciones del sitio |
-| `GET /admin/companies/:companyId/analytics/…` | "Ver como cliente": las mismas rutas de analítica del cliente, con `validateCompanyExists` en lugar de `companyApproved` |
 
 Los controllers de analítica son los mismos para el cliente y el admin. Lo único que cambia es cómo se llena `req.company` (siempre la empresa base; las relaciones las trae el service):
 - cliente: `companyApproved` (por la sesión; también responde 403 `COMPANY_SUSPENDED` si la empresa está suspendida);
@@ -350,10 +354,10 @@ Hecho:
 
 Falta:
 
-1. Analítica (Alejandro); `req.company` ya está listo como lo describe la sección 4, así que puede trabajar en paralelo: repositorios → services → controllers → rutas de `/api/company/analytics` y `/api/admin/companies/:companyId/analytics`.
+1. Analítica (Alejandro): rutas de `/api/company/analytics` y `/api/admin/companies/:companyId/analytics`, "Probar conexión" y "Ver conteo" ya están; lo que siga de su parte, en la sección 8.
 2. Owner: registro por invitación, verificación, login, `me`, recuperación, cambio de correo, perfil, avatar y contraseña. Correo de invitación.
-3. Admin pendiente (sección 7): marca, fuentes, contactos y secciones.
-4. Owner sobre su empresa (`/api/company`, sección 7).
+3. Admin pendiente (sección 7): editar datos de la empresa, marca, fuentes, contactos y secciones; agregar fuentes y `owner` a la lista de empresas y `owner` al detalle.
+4. Owner: `GET /company/sources` (solo lectura).
 5. Probar con dilae: eventos clave de GA4 en su sitio, GA4 y PostHog midiendo juntos un mes para comprobar que los contactos cuadren (hoy su dashboard marca 102 conversiones pero el embudo casi no muestra contactos, y "Chat" pesa mucho más: puede que se cuente abrir el chat como contacto).
 
 ## 14. Reglas específicas del proyecto para Claude
@@ -781,7 +785,7 @@ export class HttpError extends Error {
 - **Reglas como datos:** cifras de negocio y configuración en tablas (cargadas por seed), no en el código. Lo que se lee en cada petición se cachea en memoria y se recarga cada 10 minutos (se guarda la promesa para que varias peticiones esperen la misma consulta).
 - **Dinero:** el cliente lo manda como texto (`"1234.56"`) y el backend lo convierte a centavos sin pasar por `float`. Un solo helper de redondeo, aplicado una vez al final de cada cálculo.
 - **Fechas:** el servidor corre en UTC; los instantes se guardan en UTC y "hoy" se calcula en la zona horaria del usuario o la organización.
-- **Un DTO por acción** (`TCreateCompanyDto`, `TUpdateCompanyInfoDto`), aunque compartan campos: crear y editar suelen tener alcances distintos.
+- **Un DTO por acción** (`TCreateCompanyDto`, `TUpdateCompanyDto`), aunque compartan campos: crear y editar suelen tener alcances distintos.
 - **Tipos:** `types/<dominio>/<entidad>.dtos.ts` (solo lo que manda el cliente: `T<Acción>Dto`, `T<Recurso>Params`, `T<Acción>QueryParams`) y `<entidad>.types.ts` (formas internas, resultados `…Query`, respuestas). Los tipos de services, controllers y repositories van siempre en `types/`, aunque los use un solo archivo. Prefijo `T`.
 - **Nombres:** el controller y el service dicen **qué hacen**, no quién los llama (`approveOrder`, no `adminApproveOrder`). Sufijo `ForAdmin` / `ForUser` solo cuando la **misma lectura** existe para varios actores con distinta forma (`getOrderForAdmin` / `getOrderForUser`), y el mismo sufijo en controller, service, repo y tipo.
 - **Rutas:** singular = la cuenta de quien tiene la sesión (`/api/user`); plural = lo que gestiona (`/api/users`).
