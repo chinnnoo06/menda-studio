@@ -75,6 +75,9 @@ Las rutas van en español. Las que llevan `?token=` se abren desde un correo: ca
 - React Router (`react-router`): para enlaces usar `Link` de `react-router`, **nunca** `next/link` ni nada de Next.js (no usar `'use client'`).
 - Iconos: `react-icons`.
 - Animaciones: `framer-motion` (solo landing).
+- Gráficas del panel: `apexcharts` + `react-apexcharts` (se cargan con `React.lazy`, en `components/dashboard/charts/`).
+- Clases: `clsx` + `tailwind-merge`, a través de `cn()` en `src/utils/cn.ts`, para unir clases cuando un componente recibe `className`.
+- Formularios: `@tailwindcss/forms` (reinicio de estilos de inputs, checkbox y select, dado de alta en `index.css`).
 - Alias `@/` = `src/`.
 - **Se pueden ajustar y agregar librerías** cuando el diseño lo necesite (p. ej. una de gráficas para las series en el tiempo, barras y radiales del panel; el diseño de referencia usa ApexCharts). Se instalan con pnpm y se anotan en esta lista. Las reglas de este archivo (colores, tipografía, espaciados, estructura) siguen aplicando a lo que se haga con ellas.
 
@@ -127,9 +130,11 @@ src/
 | `mist` | Niebla `#EEF1F2` | fondo |
 | `surface` | blanco | superficies (cards) y texto sobre fondos oscuros |
 | `charcoal` | Carbón `#44606F` | texto corrido y secundario sobre fondo claro |
-| `steel` | Acero `#5B7585` | bordes, iconos y datos secundarios; **nunca texto chico** |
+| `steel` | Acero `#5B7585` | bordes, iconos y datos secundarios; **nunca texto chico** (excepción: en el dashboard sí, como en el diseño aprobado: fechas, notas, ejes) |
 | `active` | — | estado activo / correcto (p. ej. fuente conectada, "mejoró") |
 | `alert` | — | estado de alerta (avisos, fuente con error) |
+
+El dashboard además tiene tokens para la escala de grises y estados del diseño aprobado (`cloud`, `line`, `line-strong`, `haze`, `steel-dark`, `night`, `night-deep`, `shade`, `success-*`, `warning-*`, `danger-500`) y los de la marca de cada empresa (`brand-primary`, `brand-primary-contrast`, `brand-secondary`, `brand-accent`, `brand-accent-contrast`); todos están documentados en `index.css`.
 
 Se usan como clases de Tailwind: `bg-signal`, `text-ink`, `border-steel`, `bg-mist`, `text-active`…; con opacidad: `bg-ink/90`.
 
@@ -139,19 +144,23 @@ Se usan como clases de Tailwind: `bg-signal`, `text-ink`, `border-steel`, `bg-mi
 
 ### Tipografía
 
-- Fuente: **DM Sans** (variable, local en `src/assets/fonts/`, declarada con `@font-face` en `index.css`). Es la fuente por defecto (`font-sans`). Si se agrega otra fuente, se descarga el `.woff2`, se pone en `assets/fonts/` y se declara en `index.css`; **no** se carga desde Google Fonts.
+- Fuente: **DM Sans** (variable, local en `src/assets/fonts/`, declarada con `@font-face` en `index.css`). Es la fuente por defecto (`font-sans`) y la de la landing.
+- **El dashboard (paneles, acceso, admin y 404) usa Outfit** (`font-outfit`), igual que el diseño aprobado, también para las cifras. Es variable y local (`outfit-latin-wght-normal.woff2`); la aplica `DashboardThemeProvider` al `body`. Donde el diseño usa `font-mono` (campos del admin) se queda la monoespaciada del sistema. Si se agrega otra fuente, se descarga el `.woff2`, se pone en `assets/fonts/` y se declara en `index.css`; **no** se carga desde Google Fonts.
 - **Todo texto tiene exactamente dos tamaños: uno para < lg y otro para lg en adelante**, aunque sean iguales. Ej.: `text-sm lg:text-base`, `text-base lg:text-base`.
 - **Solo los títulos** pueden tener más tamaños por breakpoint (`sm:`, `md:`, `lg:`, `xl:`…). Ver `SectionTitle`.
+- **Excepción del dashboard:** los pocos textos que en el diseño aprobado cambian en otro breakpoint (la cifra de contactos `text-heading-five md:text-heading-four`, el texto del 404 `text-base sm:text-lg`) se quedan como en el diseño.
 
 ### Espaciados
 
 - **Base 5** en todos los espaciados (margin, padding, gap, space-x/y): `2.5`, `5`, `10`, `15`, `20`, `25`, `30`… Para espacios muy pequeños se permite `1`.
 - En general **no cambian por breakpoint**. Excepción: contenedores grandes como cards, que pueden reducirse en pantallas chicas (p. ej. `p-5 lg:p-10`).
+- **Excepción del dashboard:** conserva los espaciados exactos del diseño aprobado (`gap-3`, `gap-4`, `p-6`, `md:gap-6`…), aunque no sean base 5. Lo nuevo que se agregue al dashboard sigue la base 5 salvo que copie una pieza existente.
 
 ### Iconos
 
 - De `react-icons`. **Primero Heroicons v2** (`react-icons/hi2`); si el icono no existe ahí, se busca en otra librería de `react-icons`.
 - El tamaño siempre con `size-*` y con tamaño por breakpoint: `size-4 lg:size-4.5`, `size-5 lg:size-6`.
+- **Excepción del dashboard:** usa los iconos SVG propios del diseño aprobado, todos en `components/dashboard/icons/icons.tsx` (un archivo con todo el juego, a propósito). Un icono nuevo del dashboard se agrega ahí con el mismo trazo; si no hace falta que combine, se puede usar Heroicons v2.
 
 ### Títulos y etiquetas
 

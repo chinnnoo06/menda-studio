@@ -1,10 +1,10 @@
 import type { ComponentPropsWithRef } from 'react';
-import type { TButtonSize, TButtonVariant, TButtonWidth } from './types';
-import { BUTTON_BASE, BUTTON_SIZE, BUTTON_VARIANT, BUTTON_WIDTH } from './styles';
+import { cn } from '@/utils/cn';
+import type { TButtonVariant, TButtonWidth } from './types';
+import { BUTTON_BASE, BUTTON_VARIANT, BUTTON_WIDTH } from './styles';
 
 type TActionButtonProps = ComponentPropsWithRef<'button'> & {
   variant?: TButtonVariant;
-  size?: TButtonSize;
   width?: TButtonWidth;
   loading?: boolean;
   loadingText?: string;
@@ -14,7 +14,6 @@ type TActionButtonProps = ComponentPropsWithRef<'button'> & {
 export const ActionButton = ({
   children,
   variant = 'primary',
-  size = 'md',
   width = 'fit',
   loading = false,
   loadingText = 'Guardando…',
@@ -22,16 +21,14 @@ export const ActionButton = ({
   className,
   type = 'button',
   ...props
-}: TActionButtonProps) => {
-  return (
-    <button
-      {...props}
-      type={type}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      className={`${BUTTON_BASE} ${BUTTON_SIZE[size]} ${BUTTON_WIDTH[width]} ${BUTTON_VARIANT[variant]} disabled:cursor-not-allowed disabled:opacity-50 ${className ?? ''}`}
-    >
-      {loading ? loadingText : children}
-    </button>
-  );
-};
+}: TActionButtonProps) => (
+  <button
+    {...props}
+    type={type}
+    disabled={disabled || loading}
+    aria-busy={loading || undefined}
+    className={cn(BUTTON_BASE, BUTTON_WIDTH[width], BUTTON_VARIANT[variant], className)}
+  >
+    {loading ? loadingText : children}
+  </button>
+);
