@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/forms";
-@custom-variant hover (&:hover);
 /* Modo oscuro del dashboard: la clase .dark en <html> (la pone DashboardThemeProvider). */
 @custom-variant dark (&:is(.dark *));
 
