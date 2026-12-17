@@ -6,7 +6,16 @@ import { ConfirmEmailPage } from '@/pages/dashboard/access/ConfirmEmailPage';
 import { ForgotPasswordPage } from '@/pages/dashboard/access/ForgotPasswordPage';
 import { LoginPage } from '@/pages/dashboard/access/LoginPage';
 import { ResetPasswordPage } from '@/pages/dashboard/access/ResetPasswordPage';
+import { AdminCompanyLayout } from '@/layouts/AdminCompanyLayout';
+import { AdminLayout } from '@/layouts/AdminLayout';
 import { ClientPanelLayout } from '@/layouts/ClientPanelLayout';
+import { ClientViewLayout } from '@/layouts/ClientViewLayout';
+import { AdminAccountPage } from '@/pages/dashboard/admin/account/AdminAccountPage';
+import { ClientViewPage } from '@/pages/dashboard/admin/clientView/ClientViewPage';
+import { CompaniesPage } from '@/pages/dashboard/admin/companies/CompaniesPage';
+import { CompanyDetailPage } from '@/pages/dashboard/admin/companies/CompanyDetailPage';
+import { NewCompanyPage } from '@/pages/dashboard/admin/companies/NewCompanyPage';
+import { InvitationsPage } from '@/pages/dashboard/admin/invitations/InvitationsPage';
 import { DashboardRootLayout } from '@/layouts/DashboardRootLayout';
 import { BlogPage } from '@/pages/dashboard/blog/BlogPage';
 import { ConnectionsPage } from '@/pages/dashboard/connections/ConnectionsPage';
@@ -49,6 +58,31 @@ export const dashboardRoutes: RouteObject[] = [
           { path: 'blog', element: <BlogPage /> },
           { path: 'conexiones', element: <ConnectionsPage /> },
           { path: 'perfil', element: <ProfilePage /> },
+        ],
+      },
+      // Admin: las pantallas con su menú y "Ver como cliente" con el marco del panel.
+      {
+        path: '/admin',
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <Navigate to="/admin/empresas" replace /> },
+          { path: 'empresas', element: <CompaniesPage /> },
+          { path: 'empresas/nueva', element: <NewCompanyPage /> },
+          { path: 'invitaciones', element: <InvitationsPage /> },
+          { path: 'mi-cuenta', element: <AdminAccountPage /> },
+        ],
+      },
+      {
+        path: '/admin/empresas/:companyId',
+        element: <AdminCompanyLayout />,
+        children: [{ index: true, element: <CompanyDetailPage /> }],
+      },
+      {
+        path: '/admin/empresas/:companyId/panel',
+        element: <ClientViewLayout />,
+        children: [
+          { index: true, element: <Navigate to="resumen" replace /> },
+          { path: ':screen', element: <ClientViewPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
