@@ -1,23 +1,16 @@
-import type { TButtonSize, TButtonVariant, TButtonWidth } from './types';
+import type { TButtonVariant, TButtonWidth } from './types';
 
-// Estilos compartidos por todos los botones del dashboard (ActionButton, LinkButton…).
+// Estilos compartidos por todos los botones del dashboard (ActionButton, LinkButton…), iguales al diseño aprobado.
 // Separados de los de la landing a propósito, aunque se parezcan.
-// Solo colores de index.css; texto con dos tamaños (< lg y lg); espaciados base 5.
 
 export const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2.5 rounded-lg border font-medium transition-colors duration-200 cursor-pointer';
-
-export const BUTTON_SIZE: Record<TButtonSize, string> = {
-  sm: 'px-2.5 py-1 text-xs lg:text-sm',
-  md: 'px-5 py-2.5 text-sm lg:text-base',
-};
+  'inline-flex items-center justify-center gap-2 rounded-[10px] border px-4 py-2.5 text-sm lg:text-sm shadow-theme-xs transition-all outline-none select-none focus-visible:ring-3 focus-visible:outline-hidden active:translate-y-px disabled:pointer-events-none disabled:opacity-50';
 
 export const BUTTON_VARIANT: Record<TButtonVariant, string> = {
-  primary: 'border-signal bg-signal text-surface hover:border-dark-signal hover:bg-dark-signal',
-  secondary: 'border-ink bg-ink text-surface hover:bg-ink/90',
-  outline: 'border-steel bg-surface text-ink hover:bg-mist',
-  danger: 'border-signal bg-transparent text-signal hover:bg-signal hover:text-surface',
-  ghost: 'border-transparent bg-transparent text-charcoal hover:bg-mist hover:text-ink',
+  // El único lugar, junto con la cifra de contactos, donde va el color de acento.
+  primary: 'border-transparent bg-brand-accent font-semibold text-brand-accent-contrast hover:brightness-95 focus-visible:ring-brand-accent/30',
+  secondary:
+    'border-line-strong bg-transparent font-medium text-charcoal hover:bg-mist hover:text-ink focus-visible:ring-line-strong/50 dark:border-charcoal dark:bg-ink dark:text-line-strong dark:hover:bg-charcoal/50 dark:hover:text-surface',
 };
 
 export const BUTTON_WIDTH: Record<TButtonWidth, string> = {
@@ -26,4 +19,4 @@ export const BUTTON_WIDTH: Record<TButtonWidth, string> = {
   responsive: 'w-full sm:w-fit',
 };
 
-export const BUTTON_ICON = 'size-4 shrink-0 lg:size-4.5';
+export const BUTTON_ICON = 'size-4 shrink-0 lg:size-4';
